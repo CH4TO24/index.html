@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Tecnología y Sociedad</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#7cd6ee;
+    --sky-dark:#4fb9d8;
+    --cream:#fdf3dc;
+    --ink:#1a1a1a;
+    --coral:#f16a5c;
+    --mint:#7ee8c9;
+    --yellow:#f6c445;
+    --good:#4caf7d;
+    --bad:#e2574c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Kalam', cursive;
+    background:
+      linear-gradient(var(--sky), var(--sky)) ,
+      repeating-linear-gradient(0deg, rgba(255,255,255,.25) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 1px, transparent 1px 40px);
+    background-color:var(--sky);
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .window{
+    background:var(--cream);
+    border:3px solid var(--ink);
+    border-radius:18px;
+    width:100%;
+    max-width:640px;
+    box-shadow:10px 10px 0 rgba(0,0,0,0.15);
+    overflow:hidden;
+  }
+  .titlebar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-bottom:3px solid var(--ink);
+    background:var(--mint);
+  }
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--ink);opacity:.8;}
+  .dot:nth-child(2){background:#fff;}
+  .titlebar span.label{
+    margin-left:8px;
+    font-family:'Patrick Hand', cursive;
+    font-size:15px;
+  }
+  .content{padding:26px 28px 30px;}
+  h1{
+    font-family:'Patrick Hand', cursive;
+    font-size:28px;
+    margin:0 0 4px;
+  }
+  .sub{margin:0 0 18px; font-size:15px; opacity:.8;}
+  .progress-wrap{
+    background:#fff;
+    border:2px solid var(--ink);
+    border-radius:20px;
+    height:16px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .progress-bar{
+    height:100%;
+    background:var(--yellow);
+    width:0%;
+    transition:width .35s ease;
+  }
+  .qcount{font-size:14px; margin-bottom:6px; opacity:.75;}
+  .question{
+    font-family:'Patrick Hand', cursive;
+    font-size:21px;
+    line-height:1.35;
+    margin:0 0 18px;
+  }
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .option{
+    text-align:left;
+    font-family:'Kalam', cursive;
+    font-size:16px;
+    background:#fff;
+    border:2.5px solid var(--ink);
+    border-radius:12px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  .option:hover:not(:disabled){
+    transform:translate(-2px,-2px);
+    box-shadow:4px 4px 0 rgba(0,0,0,0.15);
+  }
+  .option:disabled{cursor:default;}
+  .option.correct{background:var(--good); color:#fff;}
+  .option.incorrect{background:var(--bad); color:#fff;}
+  .option.reveal-correct{background:var(--good); color:#fff;}
+  .feedback{
+    margin-top:16px;
+    font-size:15px;
+    padding:12px 14px;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    background:#fffaf0;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .nextbtn{
+    margin-top:18px;
+    display:none;
+    font-family:'Patrick Hand', cursive;
+    font-size:17px;
+    background:var(--coral);
+    color:#fff;
+    border:2.5px solid var(--ink);
+    border-radius:12px;
+    padding:10px 22px;
+    cursor:pointer;
+    box-shadow:4px 4px 0 rgba(0,0,0,0.2);
+  }
+  .nextbtn.show{display:inline-block;}
+  .nextbtn:active{transform:translate(2px,2px); box-shadow:none;}
+  .result{
+    text-align:center;
+  }
+  .result h2{
+    font-family:'Patrick Hand', cursive;
+    font-size:30px;
+    margin-bottom:6px;
+  }
+  .score-big{
+    font-size:52px;
+    font-family:'Patrick Hand', cursive;
+    color:var(--coral);
+    margin:6px 0;
+  }
+  .msg{font-size:16px; margin-bottom:20px;}
+  .restart{
+    font-family:'Patrick Hand', cursive;
+    font-size:17px;
+    background:var(--mint);
+    border:2.5px solid var(--ink);
+    border-radius:12px;
+    padding:10px 24px;
+    cursor:pointer;
+    box-shadow:4px 4px 0 rgba(0,0,0,0.2);
+  }
+  .restart:active{transform:translate(2px,2px); box-shadow:none;}
+  .cursor-icon{
+    position:absolute;
+    bottom:14px;
+    right:18px;
+    font-size:22px;
+    opacity:.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <span class="label">Secuencia Formativa 2 — Quiz</span>
+  </div>
+  <div class="content" id="content">
+    <!-- JS rellena esto -->
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Según la presentación, ¿qué tipo de problemas puede generar la tecnología además de facilitarnos la vida diaria?",
+    options: [
+      "Problemas de privacidad, uso excesivo y desigualdad",
+      "Problemas de transporte y vivienda",
+      "Solo problemas económicos en las empresas",
+      "Ningún problema, solo beneficios"
+    ],
+    correct: 0,
+    explain: "La tecnología facilita actividades, pero también puede generar problemas de privacidad, uso excesivo y desigualdad."
+  },
+  {
+    q: "¿Qué caracteriza a las grandes corporaciones tecnológicas según la presentación?",
+    options: [
+      "Tienen pocos usuarios y poca influencia",
+      "Solo desarrollan hardware, no manejan datos",
+      "Tienen millones de usuarios, manejan grandes cantidades de datos y tienen mucha influencia en la sociedad",
+      "No participan en el desarrollo de nuevas tecnologías"
+    ],
+    correct: 2,
+    explain: "Las corporaciones tecnológicas controlan plataformas usadas a diario, manejan grandes cantidades de información y tienen mucha influencia en nuestros hábitos."
+  },
+  {
+    q: "¿Qué es el 'colonialismo de datos'?",
+    options: [
+      "Un tipo de gobierno digital",
+      "Cuando las grandes empresas recopilan y utilizan información de las personas para obtener beneficios",
+      "Un virus informático que roba contraseñas",
+      "La censura de contenido en redes sociales"
+    ],
+    correct: 1,
+    explain: "El colonialismo de datos ocurre cuando las grandes empresas recopilan y utilizan nuestra información (gustos, hábitos, actividades) para obtener beneficios."
+  },
+  {
+    q: "¿Qué herramientas usan las plataformas digitales para lograr la 'mercantilización de la atención'?",
+    options: [
+      "Solo el correo electrónico",
+      "Algoritmos, recomendaciones, notificaciones y publicidad personalizada",
+      "Reuniones presenciales con los usuarios",
+      "Encuestas anuales de satisfacción"
+    ],
+    correct: 1,
+    explain: "Las plataformas usan algoritmos, recomendaciones, notificaciones y publicidad personalizada para mantener nuestra atención el mayor tiempo posible y así generar ganancias."
+  },
+  {
+    q: "¿Qué es la dependencia tecnológica?",
+    options: [
+      "Cuando una empresa depende de otra para funcionar",
+      "Cuando una persona siente que necesita constantemente sus dispositivos o aplicaciones",
+      "Cuando internet falla en una ciudad",
+      "Cuando un dispositivo necesita actualizaciones constantes"
+    ],
+    correct: 1,
+    explain: "La dependencia tecnológica ocurre cuando una persona siente que necesita constantemente sus dispositivos, por ejemplo revisando el celular a cada momento."
+  },
+  {
+    q: "¿Qué puede afectar la dependencia tecnológica según la presentación?",
+    options: [
+      "La concentración, la productividad y otras actividades",
+      "Solo la batería del celular",
+      "El precio de los dispositivos",
+      "La velocidad de internet"
+    ],
+    correct: 0,
+    explain: "Revisar el celular constantemente o pasar demasiado tiempo en redes sociales puede afectar nuestra concentración, productividad y otras actividades."
+  },
+  {
+    q: "¿Cuáles son algunas causas de la desigualdad digital mencionadas en la presentación?",
+    options: [
+      "Falta de interés en la tecnología por parte de las personas",
+      "Problemas económicos o infraestructura limitada que impiden el acceso a internet y dispositivos",
+      "El exceso de dispositivos disponibles en el mercado",
+      "La falta de publicidad de las empresas tecnológicas"
+    ],
+    correct: 1,
+    explain: "No todas las personas tienen las mismas oportunidades de acceder a la tecnología debido a problemas económicos o a que viven en zonas con infraestructura limitada."
+  },
+  {
+    q: "Según la conclusión de la presentación, ¿qué debemos aprender a hacer con la tecnología?",
+    options: [
+      "Evitarla por completo",
+      "Usarla de manera responsable, cuidar nuestros datos, controlar el tiempo conectado y ser conscientes de cómo las empresas usan nuestra información y atención",
+      "Usarla sin ningún límite de tiempo",
+      "Dejar que las empresas decidan por nosotros sin cuestionarlo"
+    ],
+    correct: 1,
+    explain: "La conclusión invita a usar la tecnología de forma responsable: cuidar los datos, controlar el tiempo conectado y estar conscientes de cómo las empresas usan nuestra información y atención."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const content = document.getElementById('content');
+
+function render(){
+  if(current >= questions.length){
+    renderResult();
+    return;
+  }
+  answered = false;
+  const item = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+
+  content.innerHTML = `
+    <h1>Quiz: Tecnología y Sociedad</h1>
+    <p class="sub">Pon a prueba lo que aprendiste en la presentación</p>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="qcount">Pregunta ${current + 1} de ${questions.length}</div>
+    <p class="question">${item.q}</p>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="nextbtn" id="nextbtn">Siguiente →</button>
+  `;
+
+  const optionsDiv = document.getElementById('options');
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => selectOption(idx));
+    optionsDiv.appendChild(btn);
+  });
+
+  document.getElementById('nextbtn').addEventListener('click', () => {
+    current++;
+    render();
+  });
+}
+
+function selectOption(idx){
+  if(answered) return;
+  answered = true;
+  const item = questions[current];
+  const buttons = document.querySelectorAll('.option');
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === item.correct){
+      btn.classList.add('correct');
+    }
+    if(i === idx && idx !== item.correct){
+      btn.classList.add('incorrect');
+    }
+  });
+
+  const isCorrect = idx === item.correct;
+  if(isCorrect) score++;
+
+  const feedback = document.getElementById('feedback');
+  feedback.classList.add('show');
+  feedback.innerHTML = (isCorrect ? '✅ ¡Correcto! ' : '❌ Incorrecto. ') + item.explain;
+
+  document.getElementById('nextbtn').classList.add('show');
+  document.getElementById('nextbtn').textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+}
+
+function renderResult(){
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = '';
+  if(pct === 100) msg = '¡Excelente! Dominas el tema por completo.';
+  else if(pct >= 75) msg = '¡Muy bien! Tienes un buen entendimiento del tema.';
+  else if(pct >= 50) msg = 'Vas bien, pero repasa algunos conceptos.';
+  else msg = 'Te recomendamos repasar la presentación de nuevo.';
+
+  content.innerHTML = `
+    <div class="result">
+      <h2>¡Quiz completado!</h2>
+      <div class="score-big">${score} / ${questions.length}</div>
+      <p class="msg">${msg}</p>
+      <button class="restart" id="restartbtn">Intentar de nuevo</button>
+    </div>
+  `;
+
+  document.getElementById('restartbtn').addEventListener('click', () => {
+    current = 0;
+    score = 0;
+    render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
